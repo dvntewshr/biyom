@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nefes Al İstanbul</title>
+<style>
+:root{--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#475569;--border:#e2e8f0;--pri:#0f766e;--low:#bfe8d0;--med:#fbe29a;--high:#f4aaaa;--sel:#e6f4f2;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1620;--card:#132231;--text:#e8f0f5;--muted:#a9bac8;--border:#27394a;--pri:#4fc3b5;--low:#1d5c41;--med:#6e5610;--high:#7f2f33;--sel:#173a3a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.app{height:100vh;height:100dvh;max-width:1500px;margin:auto;padding:12px;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:10px}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;background:#115e59;color:#fff;padding:10px 16px;border-radius:12px}
+h1{font-size:1.2rem}h2{font-size:.95rem}header p{font-size:.78rem}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.cards{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:10px}
+.box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-height:0}
+.lab{font-size:.76rem;color:var(--muted);font-weight:600}.val{font-size:1.5rem;font-weight:800}.sub{font-size:.74rem;color:var(--muted)}
+.main{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:10px;min-height:0}
+.left{display:grid;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr);gap:10px;min-height:0}
+.heat,.trend{display:flex;flex-direction:column;gap:6px;overflow:auto}
+.grid{flex:1;display:grid;grid-template-columns:44px repeat(12,minmax(42px,1fr));grid-auto-rows:minmax(24px,1fr);gap:3px}
+.grid span{display:grid;place-items:center;font-size:.74rem;color:var(--muted);font-weight:600}
+.c{padding:0;font-size:.78rem;border:2px solid transparent;border-radius:6px}
+.low{background:var(--low)}.med{background:var(--med)}.high{background:var(--high)}
+.c.e{border:2px dashed var(--muted)}
+.c.f{font-style:italic}
+.c.on{border:3px solid var(--text);font-weight:800}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.74rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.plot{flex:1;min-height:110px;position:relative}
+.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:flex;flex-direction:column;gap:10px;overflow:auto}
+.nav{display:flex;gap:6px}.nav button{flex:1}
+.tip{border-left:4px solid var(--pri);padding-left:10px;font-size:.83rem}
+.warn{font-size:.78rem;background:var(--sel);border-radius:8px;padding:8px 10px}
+footer{font-size:.72rem;color:var(--muted)}footer a{color:var(--pri)}
+summary{cursor:pointer;font-weight:600}
+details[open] p{max-height:22vh;overflow:auto}
+[hidden]{display:none!important}
+.charts{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px;min-height:0}
+.ch{display:flex;flex-direction:column;gap:4px}
+.ch .plot{min-height:120px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+button[aria-pressed=true]{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:700}
+.row{display:grid;grid-template-columns:1.6fr 1fr;gap:10px;min-height:0}
+.left{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
+.heat{grid-column:span 2}.left>.trend{grid-column:span 2}
+.box{padding:8px 10px}.val{font-size:1.3rem}
+.heat h2,.ch h2,.trend h2{font-size:.82rem}
+.grid{grid-template-columns:34px repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:2px;min-height:0}
+.c{min-height:0;line-height:1;border-width:1px}
+.legend{font-size:.68rem;gap:2px 8px}.ch .plot,.plot{min-height:0}
+.main{grid-template-columns:minmax(0,3.4fr) minmax(240px,1fr)}
+footer{position:relative}
+details[open] p{position:absolute;bottom:100%;left:0;right:0;max-height:50vh;overflow:auto;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px;z-index:5}
+@media(min-width:700px){body{overflow:hidden}}
+@media(max-width:699px){.app{height:auto}.cards{grid-template-columns:1fr 1fr}.main,.left{display:flex;flex-direction:column}.plot{min-height:200px}.heat{min-height:340px}}
+@media(min-width:700px){
+.app{padding:14px;gap:12px}
+.cards,.main,.left{gap:12px}
+.left{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
+.heat,.left>.trend{grid-column:auto}
+.main{grid-template-columns:minmax(0,3.6fr) minmax(230px,1fr)}
+.box{padding:10px 14px}
+.heat h2,.ch h2,.trend h2{font-size:.9rem}
+.legend{font-size:.72rem;gap:3px 12px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div><h1>Nefes Al İstanbul</h1><p>COP31 Hackathon, TA-3: İklime Dirençli Şehirler. Aylık PM10: ölçüm (2023–2026) ve senaryo tahmini (2027–2031). Canlı veri değildir.</p></div>
+  <div class="acts"><button id="today">Son ölçüme git (Ekim 2026)</button></div>
+</header>
+<section class="cards">
+  <div class="box" id="banner" role="status" aria-live="polite"><div class="lab" id="bT"></div><div class="val" id="bR"></div><div class="sub" id="bS"></div></div>
+  <div class="box"><div class="lab">Aylık ortalama PM10</div><div class="val" id="vP"></div><div class="sub" id="sP"></div></div>
+  <div class="box"><div class="lab">Geçen yılın aynı ayına göre</div><div class="val" id="vC"></div><div class="sub" id="sC"></div></div>
+  <div class="box"><div class="lab">Aylık ortalama NO2</div><div class="val" id="vN"></div><div class="sub" id="sN"></div></div>
+</section>
+<main class="main">
+  <div class="left">
+    <section class="box heat"><h2>Tüm aylar: bir kutuya tıklayın</h2>
+      <div class="grid" id="grid"></div>
+      <div class="legend"><span><i class="low"></i>● Düşük</span><span><i class="med"></i>▲ Orta</span><span><i class="high"></i>■ Yüksek</span><span>Kesikli çerçeve: doldurulmuş değer</span><span><em>Eğik yazı: tahmin</em></span></div></section>
+    <section class="box trend"><h2 id="tT"></h2><div class="plot" id="plot"></div></section><section class="box ch"><h2>Yıllık ortalama PM10 (µg/m³)</h2><div class="plot" id="g1"></div><div class="legend"><span><i style="background:#8b8f98"></i>2024: Kaggle seti (farklı seri)</span><span><i style="background:var(--pri)"></i>2025–2026: İTÜ + dolgu</span><span><i style="background:#d97706"></i>Tahmin ve aralığı</span><span>◆ 2024 İTÜ: 18,3</span></div></section><section class="box ch"><h2>Mevsim deseni: aylık PM10</h2><div class="plot" id="g2"></div><div class="legend"><span><i style="background:#8b8f98"></i>2024 (Kaggle)</span><span><i style="background:#7c6fd0"></i>2025</span><span><i style="background:var(--pri)"></i>2026</span><span><i style="background:#d97706"></i>2027 tahmini</span></div></section>
+  </div>
+  <aside class="box side">
+    <div class="nav"><button id="prev">← Önceki ay</button><button id="next">Sonraki ay →</button></div>
+    <h2>Bu ay ne yapmalı?</h2>
+    <div class="tip"><strong>Okul ve yönetim</strong><br><span id="a1"></span></div>
+    <div class="tip"><strong>Hassas gruplar</strong><br><span id="a2"></span></div>
+    <p class="sub">Genel bilgilendirmedir, tıbbi tavsiye değildir. Günlük karar için güncel ölçüme bakın.</p>
+    <p class="warn" id="note"></p>
+  </aside>
+</main>
+<section class="box annual" id="annual"><h2>Yıllık ortalama PM10 (2023–2031)</h2><div class="plot" id="annualPlot"></div></section>
+<footer><details><summary>Kaynaklar, yöntem ve veri düzeltmeleri</summary><p>
+<strong>2023–2024:</strong> Marmara Air Quality Data 2024, Kandilli (Kaggle), 362 gün. Değerler aynen korundu. <strong>Uyumsuzluk:</strong> bu setin ortalaması 29,1 µg/m³; İTÜ’nün Kandilli 1 istasyonu için verdiği 2024 ortalaması 18,3 µg/m³. İki seri doğrudan karşılaştırılmamalı. Kasım 2023 yalnızca 1 günlük veridir ve tahmine katılmadı.<br>
+<strong>2025–2026:</strong> İTÜ (Prof. Dr. H. Toros) aylık istasyon çalışmaları, Kandilli 1, basın yayınları: <a href="https://www.kanal6haber.com/istanbulda-ocakta-hava-kirliligi-gecen-yilin-ayni-donemine-gore-yuzde-36-azaldi" target="_blank" rel="noopener">Ocak</a>, <a href="https://gazeteoksijen.com/turkiye/istanbulun-hava-kirliligi-raporu-havasi-en-temiz-ve-en-kirli-ilceler-belli-oldu-272184" target="_blank" rel="noopener">Mart</a>, <a href="https://www.haberler.com/guncel/istanbul-daki-hava-kirliligi-nisanda-gecen-yila-19874747-haberi/" target="_blank" rel="noopener">Nisan</a>, <a href="https://www.mynet.com/trend/istanbul-un-en-kirli-ve-temiz-ilceleri-aciklandi-190101299677" target="_blank" rel="noopener">Mayıs</a>, <a href="https://www.aa.com.tr/tr/gundem/istanbuldaki-hava-kirliligi-haziranda-gecen-yila-gore-yuzde-6-azaldi/4012267" target="_blank" rel="noopener">Haziran</a>, <a href="https://www.turkiyegazetesi.com.tr/yasam/1-yilda-tablo-degisti-iste-istanbulda-havasi-en-kirli-ve-temiz-ilceler-1808351" target="_blank" rel="noopener">Temmuz</a>, <a href="https://www.turkiyegazetesi.com.tr/gundem/istanbulda-hava-kirliligi-bir-yilda-yuzde-11-artti-1815058" target="_blank" rel="noopener">Ağustos</a>, <a href="https://www.sehirmedya.com/gundem/istanbul-da-hava-kirliligi-eylulde-yuzde-3-artti-570566" target="_blank" rel="noopener">Eylül</a>, <a href="https://www.diken.com.tr/istanbulda-hava-kirliligi-bes-ilcede-guvenli-limitin-uzerinde/" target="_blank" rel="noopener">Ekim</a>, <a href="https://www.aa.com.tr/tr/gundem/istanbulda-2025te-hava-kirliligi-degeri-partikuler-maddede-azaldi-azot-dioksitte-artti/3804779" target="_blank" rel="noopener">2025 yıllık</a>.<br>
+<strong>Doldurulan değerler:</strong> Şubat, Kasım, Aralık 2025 = 25,0 (2025 yıllık ortalaması 22,9’dan, kalan üç aya eşit dağıtılarak). Şubat, Kasım, Aralık 2026 için Kandilli PM10 değeri bulunamadı; model değeri gösterildi.<br>
+<strong>Tahmin:</strong> her ay için %75 resmi 2025–2026 aynı ay ortalaması + %25 2023–2024 mevsim deseni (resmi seviyeye ölçeklenmiş), yılda %1 azalış varsayımı. Aralık 2027’de ±%25, her yıl 2,5 puan genişler; istatistiksel güven aralığı değildir. NO2 tahmini yalnızca 2023–2024 verisine dayanır ve güvenilirliği düşüktür.<br>
+<strong>Renk:</strong> 2023–2024’te günlük kural (en az 2 gün 75 üstü: Yüksek; en az 3 gün 45 üstü: Orta). Diğer yıllarda günlük veri olmadığından aylık ortalama kullanılır: 25’e kadar Düşük, 25–35 Orta, 35 üstü Yüksek (bu panele özgü kabul).</p></details></footer>
+</div>
+<script>
+const MN=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+/* [PM10, NO2, en yüksek gün, orta gün, yüksek gün, ölçüm günü] */
+const K={2023:{10:[17.25,25.02,17.25,0,0,1],11:[36.16,27.12,87.06,4,4,31]},
+2024:[[23.16,33.42,56.52,1,0,29],[32.67,42.63,67.47,5,0,29],[39.23,46.72,91.55,6,2,31],[34.57,55.77,110.78,3,2,30],[24.89,37.8,40.46,0,0,31],[27.18,42.42,51.05,5,0,30],[23.81,27.21,32.2,0,0,31],[21.44,21.85,30.34,0,0,31],[30.18,29.16,64.18,3,0,30],[31.05,30.78,100.64,2,3,31],[24.9,23.98,56.98,2,0,27]]};
+const O={2025:[28.4,null,29.21,19.42,27.45,21.54,19.59,18.2,16.99,19.1,null,null],2026:[20.1,null,22.3,19.49,19.68,16.27,14.14,19.66,12.96,19.8]};
+const shape=m=>m==11?K[2023][11]:K[2024][m];
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const off=m=>[O[2025][m]??25,O[2026][m]].filter(v=>v!=null);
+const scale=mean([...Array(12).keys()].map(m=>mean(off(m))))/mean([...Array(12).keys()].map(m=>shape(m)[0]));
+const base=m=>.75*mean(off(m))+.25*shape(m)[0]*scale;
+const D=[];
+for(let y=2023;y<=2031;y++)for(let m=0;m<12;m++){
+ let d={y,m,t:"yok"};
+ if(y<2025){const k=K[y][m];if(k)d={y,m,t:"k",p:k[0],n:k[1],max:k[2],o:k[3],h:k[4],g:k[5]}}
+ else if(y<2027){const v=O[y][m];d=v!=null?{y,m,t:"o",p:v}:{y,m,t:"e",p:y==2025?25:base(m)}}
+ else{const p=base(m)*Math.pow(.99,y-2026),u=.25+.025*(y-2027);d={y,m,t:"f",p,u,n:shape(m)[1]}}
+ D.push(d);
+}
+const risk=d=>d.t=="k"?(d.h>=2?"high":d.o+d.h>=3?"med":"low"):(d.p>35?"high":d.p>25?"med":"low");
+const R={low:["● Düşük risk","Açık alan dersi, spor ve teneffüs normal sürebilir.","Özel önlem gerekmez; günlük ölçümü izleyin."],
+med:["▲ Orta risk","Yoğun açık alan etkinliklerini kısaltın; kapalı alan seçeneği hazır tutun.","Yoğun eforu azaltın, belirti olursa dinlenin."],
+high:["■ Yüksek risk","Kirli günlerde etkinlikleri kapalı alana alın; velileri bilgilendirin.","Dışarıda uzun kalmayın; ilaç ve maske konusunda doktora danışın."]};
+const TY={k:"Ölçüm (Kaggle seti)",o:"Ölçüm (İTÜ, Kandilli 1)",e:"Doldurulmuş değer, ölçüm değil",f:"Senaryo tahmini"};
+const f=v=>v.toLocaleString("tr-TR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const $=i=>document.getElementById(i);
+let sel=D.findIndex(d=>d.y==2026&&d.m==9);
+const g=$("grid");
+g.innerHTML="<span></span>"+MN.map(m=>`<span>${m.slice(0,3)}</span>`).join("")+D.map((d,i)=>(d.m==0?`<span>${d.y}</span>`:"")+(d.t=="yok"?"<span>–</span>":`<button class="c ${risk(d)} ${d.t}" data-i="${i}" aria-label="${MN[d.m]} ${d.y}, ${f(d.p)}, ${R[risk(d)][0]}, ${TY[d.t]}">${R[risk(d)][0][0]} ${Math.round(d.p)}</button>`)).join("");
+function chart(){
+ const d=D[sel],el=$("plot"),W=Math.max(el.clientWidth,300),H=Math.max(el.clientHeight,110),year=D.filter(x=>x.y==d.y);
+ const top=Math.ceil(Math.max(...year.filter(x=>x.p).map(x=>x.p*(1+(x.u||0))))/10)*10,bw=(W-30)/12,Y=v=>H-18-(H-30)*v/top;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.y} aylık PM10 grafiği" style="fill:var(--muted);font-size:11px">`;
+ for(const v of [0,top/2,top])s+=`<line x1="30" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--border)"/><text x="0" y="${Y(v)+4}">${v}</text>`;
+ year.forEach(x=>{const cx=30+bw*(x.m+.5);s+=`<text x="${cx}" y="${H-4}" text-anchor="middle">${MN[x.m].slice(0,3)}</text>`;
+  if(x.t=="yok")return;
+  s+=`<rect x="${cx-bw*.3}" y="${Y(x.p)}" width="${bw*.6}" height="${Y(0)-Y(x.p)}" rx="3" style="fill:var(--pri);opacity:${x==d?1:.45}"/><text x="${cx}" y="${Y(x.p)-3}" text-anchor="middle">${Math.round(x.p)}</text>`;
+  if(x.u)s+=`<line x1="${cx+bw*.38}" x2="${cx+bw*.38}" y1="${Y(x.p*(1+x.u))}" y2="${Y(x.p*(1-x.u))}" style="stroke:var(--text);stroke-width:2"/>`;});
+ el.innerHTML=s+"</svg>";
+ $("tT").textContent=d.y+" yılı, ay ay PM10 (µg/m³)"+(d.y>2026?", dikey çizgi: tahmin aralığı":"");
+}
+function annualChart(){
+  const el=$("annualPlot"),W=Math.max(el.clientWidth,400),H=Math.max(el.clientHeight,260);
+  const years=[...Array(9).keys()].map(i=>2023+i);
+  const avgs=years.map(y=>{const v=D.filter(x=>x.y==y&&x.p!=null).map(x=>x.p);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;});
+  const top=Math.ceil(Math.max(...avgs.filter(v=>v>0))/10)*10||50;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Yıllık ortalama PM10 grafiği" style="fill:var(--muted);font-size:11px">`;
+  for(const v of [0,top/2,top]){const yy=H-40-(H-60)*v/top;s+=`<line x1="50" x2="${W-10}" y1="${yy}" y2="${yy}" style="stroke:var(--border)"/><text x="30" y="${yy+4}" text-anchor="end">${v}</text>`;}
+  years.forEach((y,i)=>{const cx=50+(W-60)*(i+.5)/9,v=avgs[i],rc=v>35?"high":v>25?"med":"low",barH=(H-60)*v/top;s+=`<rect x="${cx-(W-60)*.7/18}" y="${H-40-barH}" width="${(W-60)*.7/9}" height="${barH}" rx="3" style="fill:var(--${rc})"/><text x="${cx}" y="${H-26}" text-anchor="middle">${y}</text>`;if(v>0)s+=`<text x="${cx}" y="${H-44-barH}" text-anchor="middle" style="fill:var(--text);font-weight:700">${v.toFixed(1)}</text>`;});
+  el.innerHTML=s+"</svg>";
+}
+function show(i){
+ sel=i;const d=D[i],r=risk(d),p=D[i-12];
+ $("banner").className="box "+r;
+ $("bT").textContent=MN[d.m]+" "+d.y;$("bR").textContent=R[r][0];$("bS").textContent=TY[d.t];
+ $("vP").textContent=(d.t=="f"||d.t=="e"?"~":"")+f(d.p);
+ $("sP").textContent=d.t=="f"?`µg/m³, aralık ${f(d.p*(1-d.u))} – ${f(d.p*(1+d.u))}`:d.t=="k"?`µg/m³, en yüksek gün ${f(d.max)}; ${d.g} gün`:"µg/m³";
+ const same=p&&p.p&&(p.t=="k")==(d.t=="k"),c=same?(d.p/p.p-1)*100:null;
+ $("vC").textContent=c==null?"–":(c>0?"▲ %":"▼ %")+Math.abs(Math.round(c));
+ $("sC").textContent=c==null?(p&&p.p?"Farklı veri serisi, karşılaştırılmadı":"Önceki yıl verisi yok"):`${MN[d.m]} ${p.y}: ${f(p.p)} µg/m³`;
+ $("vN").textContent=d.n?(d.t=="f"?"~":"")+f(d.n):"Veri yok";
+ $("sN").textContent=d.n?(d.t=="f"?"Düşük güvenli tahmin":"µg/m³, risk rengine katılmaz"):"Bu istasyon için bulunamadı";
+ $("a1").textContent=R[r][1];$("a2").textContent=R[r][2];
+ $("note").textContent=d.t=="k"?(d.g<5?"Bu ayda yalnızca 1 günlük ölçüm var; aylık değer sayılmamalı.":`${d.o} gün orta, ${d.h} gün yüksek risk. Bu seri resmi istasyon ortalamasından yüksek; ayrıntı altta.`):d.t=="f"?"Bu bir ölçüm değil. Yağış, rüzgar ve toz taşınımı sonucu önemli ölçüde değiştirebilir.":d.t=="e"?"Bu ay için aylık ölçüm bulunamadı; değer hesaplanarak dolduruldu.":"Aylık ortalama, tek tek kirli günleri göstermez.";
+ g.querySelectorAll(".c").forEach(b=>b.classList.toggle("on",+b.dataset.i==i));chart();
+}
+function step(n){let i=sel+n;while(D[i]&&D[i].t=="yok")i+=n;if(D[i])show(i)}
+g.onclick=e=>{const b=e.target.closest(".c");if(b)show(+b.dataset.i)};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("today").onclick=()=>show(D.findIndex(d=>d.y==2026&&d.m==9));
+addEventListener("keydown",e=>{const n={ArrowLeft:-1,ArrowRight:1,ArrowUp:-12,ArrowDown:12}[e.key];if(n){e.preventDefault();step(n);g.querySelector(".on")?.focus()}});
+new ResizeObserver(chart).observe($("plot"));
+new ResizeObserver(annualChart).observe($("annualPlot"));
+annualChart();
+show(sel);
+const YRS=[2024,2025,2026,2027,2028,2029,2030,2031];
+const txt=(x,y,t)=>`<text x="${x}" y="${y}" text-anchor="middle">${t}</text>`;
+function frame(id,labels,top,draw){
+ const el=$(id),W=Math.max(el.clientWidth,280),H=Math.max(el.clientHeight,120),bw=(W-28)/labels.length;
+ const X=i=>28+bw*(i+.5),Y=v=>H-16-(H-30)*v/top;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${el.previousElementSibling.textContent}" style="fill:var(--muted);font-size:11px">`;
+ for(const v of [0,top/2,top])s+=`<line x1="28" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--border)"/><text x="0" y="${Y(v)+4}">${v}</text>`;
+ labels.forEach((l,i)=>{if(bw>=28||i%2==0)s+=txt(X(i),H-3,l)});
+ el.innerHTML=s+draw(X,Y,bw)+"</svg>";
+}
+const bar=(x,y,w,h,c,t)=>`<rect x="${x-w/2}" y="${y}" width="${w}" height="${h}" style="fill:${c}"><title>${t}</title></rect>`;
+function lines(X,Y,list){return list.map(([a,c,dash])=>`<polyline points="${a.map((v,i)=>v==null?"":X(i)+","+Y(v)).join(" ")}" style="fill:none;stroke:${c};stroke-width:2.2" ${dash?'stroke-dasharray="5 4"':""}/>`+a.map((v,i)=>v==null?"":`<circle cx="${X(i)}" cy="${Y(v)}" r="3" style="fill:${c}"><title>${MN[i]}: ${f(v)}</title></circle>`).join("")).join("")}
+const of=y=>D.filter(d=>d.y==y&&d.t!="yok");
+const series=(y,k="p")=>MN.map((_,m)=>D.find(d=>d.y==y&&d.m==m)[k]??null);
+const SH=MN.map(m=>m.slice(0,3));
+function annual(id){
+ frame(id,YRS,40,(X,Y,bw)=>YRS.map((y,i)=>{const a=of(y),v=mean(a.map(d=>d.p)),u=a[0].u;
+  let s=bar(X(i),Y(v),bw*.6,Y(0)-Y(v),y==2024?"#8b8f98":y<2027?"var(--pri)":"#d97706",y+": "+f(v))+txt(X(i),Y(v*(1+(u||0)))-4,f(v));
+  if(u)s+=`<line x1="${X(i)}" x2="${X(i)}" y1="${Y(v*(1+u))}" y2="${Y(v*(1-u))}" style="stroke:var(--text);stroke-width:2"/>`;
+  if(y==2024)s+=txt(X(i),Y(18.3)+4,"◆");
+  return s}).join(""));
+}
+function graphs(){
+  annual("g1");
+ frame("g2",SH,50,(X,Y)=>lines(X,Y,[[series(2024),"#8b8f98",1],[series(2025),"#7c6fd0"],[series(2026),"var(--pri)"],[series(2027),"#d97706",1]]));
+}
+function fit(){
+ const a=document.querySelector(".app"),w=innerWidth,h=innerHeight;
+ if(w<700){a.style.cssText="";return}
+ const k=Math.min(1,w/1200,h/700);
+ a.style.cssText=`width:${w/k}px;height:${h/k}px;max-width:none;transform:scale(${k});transform-origin:0 0`;
+}
+addEventListener("resize",fit);fit();
+[1,2].forEach(n=>new ResizeObserver(graphs).observe($("g"+n)));
+</script>
+</body>
+</html>
